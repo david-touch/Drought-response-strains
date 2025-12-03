@@ -1,0 +1,3 @@
+load("/Users/touchett/Documents/Éducation/EPFL/Priming/Genome/Microtrait/Brevundimonas_385.microtrait.rds")
+load("/Users/touchett/Documents/Éducation/EPFL/Priming/Genome/Microtrait/Acinetobacter_345.microtrait.rds")
+load("/Users/touchett/Documents/Éducation/EPFL/Priming/Genome/Microtrait/Acinetobacter_345_final.fasta.microtrait.rds")
