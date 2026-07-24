@@ -1001,7 +1001,7 @@ heatmap_deltas_4x <- ggplot() +
               mutate(Value = factor(Value, levels = c("2", "1", "0"))),
             aes(x = Variable, y = Strain, fill = Value), color = "black", linewidth = 0.3) +
   scale_fill_manual(values = c("0" = "white", "1" = "yellow2", "2" = "forestgreen"),
-                    name = "Survival", labels = c("Always", "Only after D4", "Never")) +
+                    name = "Survival", labels = c("Always", "Only after D4 (primable)", "Never")) +
   new_scale_fill() +
   # 96h
   geom_tile(data = deltas_4x_df %>% filter(Variable == "96h") %>% mutate(Value = factor(Value)),
@@ -1024,7 +1024,28 @@ heatmap_deltas_4x <- ggplot() +
   coord_fixed()
 heatmap_deltas_4x
 
-ggsave("Figures/Figure4.pdf", heatmap_deltas_4x, width = 9.1, height = 15)
+ggsave("Figures/Figure3.pdf", heatmap_deltas_4x, width = 9.1, height = 15)
+
+##Survival linked to traits?
+Survival_wide <- deltas_4x_df %>%
+  select(Strain, Variable, Value) %>%
+  pivot_wider(names_from = Variable, values_from = Value) %>%
+  mutate(survival_group = case_when(
+    `96h` == 2 ~ "Always",
+    `96h` == 1 ~ "After_D4",
+    `96h` == 0 ~ "Never",
+    TRUE ~ NA_character_))
+
+Survival_wide$survival_group <- factor(df_wide$survival_group,
+                                 levels = c("Always", "After_D4", "Never"))
+
+Survival_sign_analysis <- Survival_wide %>%
+  filter(!is.na(DeltaR), !is.na(survival_group))
+
+kruskal.test(DeltaR ~ survival_group, data = Survival_sign_analysis)
+kruskal.test(DeltaT ~ survival_group, data = Survival_sign_analysis)
+kruskal.test(DeltaB ~ survival_group, data = Survival_sign_analysis)
+#Survival outcome not linked to traits
 
 
 ##Microcrait and % stress genes
@@ -1187,7 +1208,7 @@ heatmap_df <- annotations_stress %>%
     values_fill = 0) %>% 
   left_join(traits %>% select(id, Genus_sp)) %>% 
   select(-id) %>% 
-  select('Genus_sp', 'RC', 'DNA repair', 'Transcription factors', 'Chaperones and folding catalysts', 'EPS production', 'Biofilm formation', 'Lipopolysaccharide biosynthesis', 'Peptidoglycan biosynthesis', 'Lipid transport', 'Sodium transport', 'Osmoprotectant acquisition', 'Aquaporine', 'Two-component system', 'Sporulation')
+  select('Genus_sp', 'RC', 'DNA repair', 'Transcription factors', 'Chaperones and folding catalysts', 'EPS production', 'Biofilm formation', 'Lipopolysaccharide biosynthesis', 'Peptidoglycan biosynthesis', 'Lipid transport', 'Sodium transport', 'Osmoprotectant acquisition', 'Aquaporine', 'Two-component system')
 
 heatmap_ordered <- heatmap_df %>% arrange(RC)
 
